@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaptan'ın Görev Defteri</title>
+    <style>
+        /* Modern ve şık bir görünüm için temel tasarım (CSS) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e24;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #2a2a35;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #f4a261;
+            margin-top: 0;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #3a3a4a;
+            color: white;
+            font-size: 16px;
+        }
+        input:focus {
+            outline: 2px solid #f4a261;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #e76f51;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #f4a261;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        li {
+            background-color: #3a3a4a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .delete-btn {
+            background-color: #e63946;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Gelecek Planları</h2>
+    <div class="input-area">
+        <input type="text" id="taskInput" placeholder="Yeni bir hedef ekle...">
+        <button onclick="gorevEkle()">Ekle</button>
+    </div>
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    // Dinamik işlevler için JavaScript kodları
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+
+    // Sayfa yüklendiğinde eski verileri hafızadan (LocalStorage) getirir
+    document.addEventListener('DOMContentLoaded', gorevleriYukle);
+
+    function gorevEkle() {
+        const gorevMetni = taskInput.value.trim();
+        if (gorevMetni === "") {
+            alert("Lütfen boş bırakma, bir hedef yaz!");
+            return;
+        }
+
+        listeElemaniOlustur(gorevMetni);
+        goreviHafizayaKaydet(gorevMetni);
+        taskInput.value = ""; // Girdi alanını temizle
+    }
+
+    function listeElemaniOlustur(metin) {
+        const li = document.createElement('li');
+        li.textContent = metin;
+
+        const silButonu = document.createElement('button');
+        silButonu.textContent = 'Sil';
+        silButonu.className = 'delete-btn';
+        silButonu.onclick = function() {
+            li.remove();
+            goreviHafizadanSil(metin);
+        };
+
+        li.appendChild(silButonu);
+        taskList.appendChild(li);
+    }
+
+    // Tarayıcı kapatılsa bile verilerin kaybolmamasını sağlayan mekanizma
+    function goreviHafizayaKaydet(gorev) {
+        let gorevler = localStorage.getItem('gorevler') ? JSON.parse(localStorage.getItem('gorevler')) : [];
+        gorevler.push(gorev);
+        localStorage.setItem('gorevler', JSON.stringify(gorevler));
+    }
+
+    function gorevleriYukle() {
+        let gorevler = localStorage.getItem('gorevler') ? JSON.parse(localStorage.getItem('gorevler')) : [];
+        gorevler.forEach(gorev => listeElemaniOlustur(gorev));
+    }
+
+    function goreviHafizadanSil(gorev) {
+        let gorevler = JSON.parse(localStorage.getItem('gorevler'));
+        gorevler = gorevler.filter(g => g !== gorev);
+        localStorage.setItem('gorevler', JSON.stringify(gorevler));
+    }
+
+    // Enter tuşuna basınca da ekleme yapması için kısa yol
+    taskInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') gorevEkle();
+    });
+</script>
+
+</body>
+</html>
